@@ -8,7 +8,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import Dashboard from "./Dashboard.jsx";
-import  Contas from "./Contas.jsx";
+import Contas from "./Contas.jsx";
 import logo from "../assets/logo2.png";
 import {
   MdAdd,
@@ -23,6 +23,7 @@ import {
 } from "react-icons/md";
 import CadContas from "./CadContas.jsx";
 import Categorias from "./Categorias.jsx";
+import CategoriasModal from "./CategoriasModal.jsx";
 
 export default function Principal() {
   const { dadosUsuario, setDadosUsuario, carregando } =
@@ -136,15 +137,22 @@ export default function Principal() {
             <span className="md:hidden lg:block">Nova Transação</span>
           </button>
         </div>
-        <div className="border-t border-slate-700 pt-4 ">
+        <div className="border-t border-slate-700 pt-4">
           <div className="flex items-center p-2">
-            <MdPeople className="w-10 h-10 p-2 bg-slate-700 text-cyan-400 rounded-full" />
+            <MdPeople
+              className="w-10 h-10 p-2 bg-slate-700
+                    text-cyan-400 rounded-full"
+            />
+            <div className="ml-3 md:hidden lg:block">
+              <p className="font-bold text-white">{dadosUsuario?.nome}</p>
+              <p>{dadosUsuario?.email}</p>
+            </div>
           </div>
-          <div className="ml-3 md:hidden lg:block">
-            <p className="font-bold text-white">{dadosUsuario?.nome}</p>
-            <p>{dadosUsuario?.email}</p>
-          </div>
-          <button className="flex gap-2 item-center w-full justify-center p-3 text-slate-300">
+          <button
+            className="flex gap-2 items-center w-full justify-center p-3
+                        text-slate-300 "
+            onClick={botaoLogout}
+          >
             <MdLogout className="w-8 h-8" />
             <span className="md:hidden lg:block">Sair</span>
           </button>

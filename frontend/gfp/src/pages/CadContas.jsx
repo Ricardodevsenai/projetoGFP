@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { UsuarioContext } from "../UsuarioContext.jsx";
-import { enderecoServidor } from "../utils.js";
+import { enderecoServidor } from "../utils.jsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import Estilos from "../styles/Estilos.jsx";
 import {

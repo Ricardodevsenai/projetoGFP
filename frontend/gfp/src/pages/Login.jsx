@@ -2,7 +2,7 @@ import React, { useState,useContext } from 'react';
 import {UsuarioContext} from "../UsuarioContext"
 import styles from './Login.module.css';
 import logo from '../assets/logo2.png';
-import { enderecoServidor } from '../utils'
+import { enderecoServidor } from '../utils.jsx'
 import { useNavigate } from 'react-router-dom';
 
 // Import icons (using react-icons as an example)
@@ -13,8 +13,8 @@ import { useEffect } from 'react';
 
 function Login() {
 	const { setDadosUsuario,dadosUsuarios  } = useContext(UsuarioContext);
-	const [email, setEmail] = useState('');
-	const [senha, setSenha] = useState('');
+	const [email, setEmail] = useState('sesi@sesi.br');
+	const [senha, setSenha] = useState('123');
 	const [showPassword, setShowPassword] = useState(false);
 	const [lembrar, setLembrar] = useState(false);
 
