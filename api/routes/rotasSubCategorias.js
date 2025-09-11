@@ -26,8 +26,8 @@ class rotasSubCategorias {
 		try {
 			const subcategorias = await BD.query(`
                 SELECT sct. *, ct.nome AS nome_categoria FROM subcategorias AS sct 
-                    LEFT JOIN categorias ct ON sct.id_categoria = ct.id_categoria 
-                ORDER BY sct.id_subcategoria `);
+                    LEFT JOIN categorias ct ON sct.id_categoria = ct.id_categoria where sct.ativo = true
+                ORDER BY sct.id_subcategorias `);
 			res.status(200).json(subcategorias.rows);
 		} catch (error) {
 			console.error("Erro ao listar sub-categorias:", error);
@@ -40,7 +40,7 @@ class rotasSubCategorias {
 		try {
 			// Chama o metodo na classe usuario para deletar um usuario
 			const subcategoria = await BD.query(
-				`UPDATE subcategorias SET ativo = false WHERE id_subcategoria = $1 `,
+				`UPDATE subcategorias SET ativo = false WHERE id_subcategorias = $1 `,
 				[id]
 			);
 			return res.status(200).json({ message: "Sub-Categoria desativada com sucesso!" });
@@ -55,12 +55,10 @@ class rotasSubCategorias {
 
 		try {
 			const subcategoria = await BD.query(
-				`SELECT sct. *, ct.nome AS nome_categoria FROM subcategorias AS sct 
-                    LEFT JOIN categorias ct ON sct.id_categoria = ct.id_categoria WHERE  sct.id_subcategoria = $1
-                ORDER BY sct.id_subcategoria `,
+				`SELECT *from subcategorias WHERE id_categoria = $1 and ativo = true`,
 				[id]
 			);
-			return res.status(200).json(subcategoria.rows[0]);
+			return res.status(200).json(subcategoria.rows);
 		} catch (error) {
 			console.error("Erro ao consultar sub-categoria:", error);
 			res.status(500).json({ message: "Erro ao consultar sub-categoria", error: error.message });
@@ -72,7 +70,7 @@ class rotasSubCategorias {
 		const { nome, id_categoria } = req.body;
 		try {
 			const subcategoria = await BD.query(
-				`UPDATE subcategorias SET nome = $1, id_categoria = $2 WHERE id_subcategoria = $3 RETURNING *`, // comando para atualizar o usuario
+				`UPDATE subcategorias SET nome = $1, id_categoria = $2 WHERE id_subcategorias = $3 RETURNING *`, // comando para atualizar o usuario
 				[nome, id_categoria, id] // comando para atualizar o usuario
 			)
 			return res.status(200).json(subcategoria.rows[0]);
@@ -96,8 +94,8 @@ class rotasSubCategorias {
 				valores.push(nome);
 			}
 			if (id_categoria !== undefined) {
-				campos.push(`tipo_transacao = $${valores.length + 1}`);
-				valores.push(tipo_transacao);
+				campos.push(`id_categoria = $${valores.length + 1}`);
+				valores.push(id_categoria);
 			}
 
 			if (campos.length === 0) {
@@ -108,7 +106,7 @@ class rotasSubCategorias {
 
 			// montamos a query dinamicamente
 			const query = `UPDATE subcategorias SET ${campos.join(", ")}  
-                          WHERE id_subcategoria = ${id} RETURNING *`;
+                          WHERE id_subcategorias = ${id} RETURNING *`;
 			// Executando a query
 			const subcategoria = await BD.query(query, valores);
 
@@ -117,7 +115,7 @@ class rotasSubCategorias {
 				return res.status(404).json({ message: "Sub-Categoria não encontrado" });
 			}
 
-			return res.status(200).json(subcategoria.rows[0]);
+			return res.status(200).json(subcategoria.rows);
 		} catch (error) {
 			console.error("Erro ao atualizar sub-categoria:", error);
 			res.status(500).json({ message: "Erro ao atualizar sub-categoria", error: error.message });

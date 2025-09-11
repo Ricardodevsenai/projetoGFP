@@ -17,7 +17,7 @@ import {
   MdSave,
 } from "react-icons/md";
 
-export default function SubCategoriasModal({modalAberto, fecharModal, itemAlterar}) {
+export default function SubCategoriasModal({modalAberto, fecharModal, itemAlterar, categoriaPai}) {
   const { dadosUsuario, setDadosUsuario, carregando } =
     useContext(UsuarioContext);
   const [nome, setNome] = useState("");
@@ -45,13 +45,14 @@ if (modalAberto == false) {
     }
     const dados = {
       nome: nome,
+      id_categoria: categoriaPai,
       ativo: true,
     };
     try {
-      let endpoint = `${enderecoServidor}/categorias`;
+      let endpoint = `${enderecoServidor}/subcategorias`;
       let metodo = "POST";
       if (itemAlterar) {
-        endpoint += `/${itemAlterar.id}`;
+        endpoint += `/${itemAlterar.id_subcategorias}`;
         metodo = "PUT";
       }
 
@@ -64,12 +65,12 @@ if (modalAberto == false) {
         body: JSON.stringify(dados),
       });
       if (resposta.ok) {
-        alert("Categoria salva com sucesso!");
+        alert("SubCategoria salva com sucesso!");
         fecharModal();
       }
     } catch (error) {
-      alert("erro ao salvar categoria " + error.message);
-      console.log("erro ao salvar categoria: ", error.message);
+      alert("erro ao salvar subcategoria " + error.message);
+      console.log("erro ao salvar subcategoria: ", error.message);
     }
   };
   return (
@@ -78,11 +79,11 @@ if (modalAberto == false) {
         {/* cabeçalho */}
         <header className="flex itens-center gap-2 mb-6 border-b border-grat-200 pb-4">
           <MdCreditCard className="text-cyan-600 h-8 w-8" />
-          <h2 className="text-2x1 font-bold">{itemAlterar ? "Editar Categoria" : "Nova Categoria"} </h2>
+          <h2 className="text-2x1 font-bold">{itemAlterar ? "Editar SubCategoria" : "Nova SubCategoria"} </h2>
         </header>
         {/* Formulario de cadastro */}
         <div className="space-y-5 ">
-          <label className={Estilos.labelCadastro}>Nome da Categoria</label>
+          <label className={Estilos.labelCadastro}>Nome da Sub Categoria</label>
           <input
             type="text"
             value={nome}
