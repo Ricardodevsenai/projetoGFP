@@ -24,6 +24,7 @@ const Estilos = {
   botao: 'flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700',
 iconesCorBotaoModal:'w-10 h-10 rounded-full text-white flex items-center justify-center cursor-pointer hover:scale-110 transition-transform',
 listaItensModalCategorias:'flex gap-2 justify-center flex-wrap',
+botaoQuitar:'flex items-center p-1 text-green-700  bg-green-100 hover:bg-green-100 hover:bg-green-200 rounded-md',
 
 };
 

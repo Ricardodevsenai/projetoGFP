@@ -24,9 +24,10 @@ export default function CadContas() {
   const [tipoConta, setTipoConta] = useState("CONTA_CORRENTE");
   const [saldoInicial, setSaldoInicial] = useState(0);
   const [dadosLista, setDadosLista] = useState([]);
-  const itemAlterar = location.state?.itemAlterar || null;
+
   const navigate = useNavigate();
   const location = useLocation();
+    const itemAlterar = location.state?.itemAlterar || null;
 useEffect(() => {
   if (itemAlterar) {
     setNome(itemAlterar.nome);
@@ -43,7 +44,7 @@ useEffect(() => {
       nome: nome,
       tipo_conta: tipoConta,
       saldo: parseFloat(saldoInicial) || 0,
-      ativo: true,
+      conta_padrao: true,
     };
     try {
       let endpoint = `${enderecoServidor}/contas`;

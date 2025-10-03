@@ -2,17 +2,14 @@ import { BD } from "../db.js";
 
 class rotasTransacao {
   static async novaTransacao(req, res) {
-    const { valor, descricao, data_transacao, data_vencimento, data_pagamento, tipo_transacao, id_local_transacao, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual } = req.body;
-    // Validando dados
-    if (!valor || !descricao || !data_transacao || !data_vencimento || !data_pagamento || !tipo_transacao || !id_local_transacao || !id_categoria || !id_subcategoria || !id_usuario || !num_parcelas || !parcela_atual) {
-      return res.status(400).json({ message: "Todos os campos são obrigatórios!" });
-    }
+    const { descricao, valor, data_transacao, data_vencimento,  id_conta, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual,tipo } = req.body;
+  
 
     try {
       const transacao = await BD.query(`
-                INSERT INTO transacoes (valor, descricao, data_transacao, data_vencimento, data_pagamento, tipo_transacao, id_local_transacao, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
-        [valor, descricao, data_transacao, data_vencimento, data_pagamento, tipo_transacao, id_local_transacao, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual]
+                INSERT INTO transacoes (descricao, valor, data_transacao, data_vencimento, id_conta,tipo, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+        [descricao, valor, data_transacao, data_vencimento,  id_conta,tipo, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual]
       );
 
       res.status(201).json("Transação Cadastrada");
@@ -25,13 +22,20 @@ class rotasTransacao {
   static async listarTransacao(req, res) {
     try {
       const transacoes = await BD.query(`
-            SELECT t. *, u.nome AS nome_usuario, lt.nome AS nome_localTransacao, ct.nome AS nome_categoria, sct.nome AS nome_subcategoria 
-            	FROM transacoes AS t 
-            	LEFT JOIN usuarios u ON t.id_usuario = u.id_usuario 
-            	JOIN local_transacao lt on t.id_local_transacao = lt.id_local_transacao
-            	JOIN categorias ct on t.id_categoria = ct.id_categoria
-            	JOIN subcategorias sct on t.id_subcategoria = sct.id_subcategoria
-            ORDER BY t.valor DESC`);
+           SELECT t.*, 
+       u.nome AS nome_usuario, 
+       lt.nome AS nome_conta, 
+       ct.nome AS nome_categoria, 
+       sct.nome AS nome_subcategoria, 
+       ct.icone, 
+       ct.cor 
+FROM transacoes AS t 
+LEFT JOIN usuarios u ON t.id_usuario = u.id_usuario 
+INNER JOIN contas lt ON t.id_conta = lt.id_conta 
+INNER JOIN categorias ct ON t.id_categoria = ct.id_categoria 
+LEFT JOIN subcategorias sct ON t.id_subcategoria = sct.id_subcategorias 
+ORDER BY t.valor DESC
+`);
       res.status(200).json(transacoes.rows);
     } catch (error) {
       console.error("Erro ao listar locais:", error);
@@ -75,7 +79,7 @@ class rotasTransacao {
       descricao,
       data_transacao,
       data_vencimento,
-      data_pagamento,
+      
       tipo_transacao,
       id_local_transacao,
       id_categoria,
@@ -89,7 +93,7 @@ class rotasTransacao {
                  descricao = $2,
                   data_transacao = $3,
                    data_vencimento = $4,
-                    data_pagamento = $5,
+                    = $5,
                      tipo_transacao = $6,
                       id_local_transacao = $7,
                        id_categoria = $8,
@@ -101,7 +105,7 @@ class rotasTransacao {
           descricao,
           data_transacao,
           data_vencimento,
-          data_pagamento,
+          
           tipo_transacao,
           id_local_transacao,
           id_categoria,
@@ -119,7 +123,7 @@ class rotasTransacao {
 
   static async atualizar(req, res) {
     const { id } = req.params;
-    const { valor, descricao, data_transacao, data_vencimento, data_pagamento, tipo_transacao, id_local_transacao, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual } = req.body;
+    const { valor, descricao, data_transacao, data_vencimento,  tipo_transacao, id_local_transacao, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual } = req.body;
     try {
       // Inicializar arrays(vetores) para armazenar os campos e valores que serão atualizados
       const campos = [];
@@ -141,10 +145,6 @@ class rotasTransacao {
       if (data_vencimento !== undefined) {
         campos.push(`data_vencimento = $${valores.length + 1}`);
         valores.push(data_vencimento);
-      }
-      if (data_pagamento !== undefined) {
-        campos.push(`data_pagamento = $${valores.length + 1}`);
-        valores.push(data_pagamento);
       }
       if (tipo_transacao !== undefined) {
         campos.push(`tipo_transacao = $${valores.length + 1}`);

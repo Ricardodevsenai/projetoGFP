@@ -24,13 +24,18 @@ import {
 import CadContas from "./CadContas.jsx";
 import Categorias from "./Categorias.jsx";
 import CategoriasModal from "./CategoriasModal.jsx";
+import TransacaoModal from "./TransacaoModal.jsx";
+import Transacoes from "./Transacoes.jsx";
 
 export default function Principal() {
   const { dadosUsuario, setDadosUsuario, carregando } =
     useContext(UsuarioContext);
 
   const [menuAberto, setMenuAberto] = useState(false);
-
+  const [modalTransacaoAberto, setModalTransacaoAberto] = useState(false);
+const fecharModal = () => {
+    setModalTransacaoAberto(false);
+  }
   const navigate = useNavigate();
   const location = useLocation(); // Obter a rota atual
 
@@ -131,8 +136,8 @@ export default function Principal() {
             </Link>
           </div>
         </nav>
-        <div className="p-4 lg:p-6 border-t border-slate-700 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-lg m-4">
-          <button className="flex w-full item-center justify-center">
+        <div className="p-4 lg:p-6 border-t border-slate-700 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-lg m-4" >
+          <button className="flex w-full item-center justify-center" onClick={() => setModalTransacaoAberto(true)}>
             <MdAdd className="w-8 h-8" />
             <span className="md:hidden lg:block">Nova Transação</span>
           </button>
@@ -177,9 +182,11 @@ export default function Principal() {
             <Route path="/contas" element={<Contas />} />
             <Route path="/categorias" element={<Categorias />} />
             <Route path="/cadcontas" element={<CadContas />} />
+            <Route path="/transacoes" element={<Transacoes />} />
           </Routes>
         </main>
       </section>
+      <TransacaoModal modalAberto={modalTransacaoAberto} fecharModal={fecharModal} />
     </div>
   );
 }
