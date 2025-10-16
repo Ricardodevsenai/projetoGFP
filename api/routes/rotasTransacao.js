@@ -21,6 +21,8 @@ class rotasTransacao {
 
   static async listarTransacao(req, res) {
     try {
+      const { dataInicio, dataFim } = req.query;
+      
       const transacoes = await BD.query(`
            SELECT t.*, 
        u.nome AS nome_usuario, 
@@ -34,8 +36,8 @@ LEFT JOIN usuarios u ON t.id_usuario = u.id_usuario
 INNER JOIN contas lt ON t.id_conta = lt.id_conta 
 INNER JOIN categorias ct ON t.id_categoria = ct.id_categoria 
 LEFT JOIN subcategorias sct ON t.id_subcategoria = sct.id_subcategorias 
-ORDER BY t.valor DESC
-`);
+where t.data_vencimento BETWEEN $1 AND $2 
+ORDER BY t.data_vencimento DESC `, [dataInicio, dataFim]);
       res.status(200).json(transacoes.rows);
     } catch (error) {
       console.error("Erro ao listar locais:", error);
