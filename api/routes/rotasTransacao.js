@@ -123,6 +123,54 @@ ORDER BY t.data_vencimento DESC `, [dataInicio, dataFim]);
     }
   }
 
+static async dadosDashboard(req, res) {
+    const { dataInicio, dataFim } = req.query;
+
+    try {
+        //query para os indicadores do dashboard (KPIs)
+        const kpis =
+            `select COALESCE(SUM(CASE WHEN tipo = 'ENTRADA' THEN valor ELSE 0 END), 0) AS receitas,
+             COALESCE(SUM(CASE WHEN tipo = 'SAIDA' THEN valor ELSE 0 END), 0) AS despesas from transacoes where data_vencimento BETWEEN $1 AND $2`
+      
+const categoriasQuery = ` select c.nome, SUM(t.valor) as valor from transacoes as  t
+INNER JOIN categorias c ON t.id_categoria = c.id_categoria
+where t.tipo = 'SAIDA' AND t.data_vencimento BETWEEN $1 AND $2
+GROUP BY c.nome order by valor DESC`;
+
+const subcategoriasQuery = ` select s.nome, SUM(t.valor)::float as valor from transacoes as t
+INNER JOIN subcategorias s ON t.id_subcategoria = s.id_subcategorias
+where t.tipo = 'SAIDA' AND t.data_vencimento BETWEEN $1 AND $2
+GROUP BY s.nome order by valor DESC`;
+
+const vencimentoQuery = ` select t.valor,t.data_vencimento, sct.nome AS nome_subcategoria, ct.icone,ct.cor from transacoes as t
+ JOIN subcategorias sct ON t.id_subcategoria = sct.id_subcategorias
+  JOIN categorias ct ON t.id_categoria = ct.id_categoria
+where t.data_vencimento BETWEEN $1 AND $2 and data_pagamento IS NULL
+order by t.data_vencimento`;
+
+
+//execultando todas as query em paralelo para otimizar 
+const [kpisResult, categoriasResult, subcategoriasResult, vencimentoResult] = await Promise.all([
+    BD.query(kpis, [dataInicio, dataFim]),
+    BD.query(categoriasQuery, [dataInicio, dataFim]),
+    BD.query(subcategoriasQuery, [dataInicio, dataFim]),
+    BD.query(vencimentoQuery, [dataInicio, dataFim])
+]);
+
+        return res.status(200).json({
+            receitas: kpisResult.rows[0].receitas,
+            despesas: kpisResult.rows[0].despesas,
+            despesasPorCategoria: categoriasResult.rows,
+            despesasPorSubCategoria: subcategoriasResult.rows,
+            proximosVencimentos: vencimentoResult.rows
+        });
+
+    } catch (error) {
+        console.error("Erro ao listar transações do dashboard:", error);
+        res.status(500).json({ message: "Erro ao listar transações do dashboard", error: error.message });
+    }
+}
+
   static async atualizar(req, res) {
     const { id } = req.params;
     const { valor, descricao, data_transacao, data_vencimento,  tipo_transacao, id_local_transacao, id_categoria, id_subcategoria, id_usuario, num_parcelas, parcela_atual } = req.body;

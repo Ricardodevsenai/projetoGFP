@@ -64,10 +64,16 @@ app.patch('/contas/:id', autenticarToken, rotasContas.atualizar);
 // Rotas de transação {autenticarToken}
 app.get('/transacao', autenticarToken, rotasTransacao.listarTransacao);
 app.post('/transacao', autenticarToken, rotasTransacao.novaTransacao);
+app.get('/transacao/dashboard', autenticarToken,  rotasTransacao.dadosDashboard);
 app.delete('/transacao/:id', autenticarToken, rotasTransacao.deletarTransacao);
 app.get('/transacao/:id', autenticarToken, rotasTransacao.consultaPorId);
 app.put('/transacao/:id', autenticarToken, rotasTransacao.atualizarTodosCampos);
 app.patch('/transacao/:id', autenticarToken, rotasTransacao.atualizar);
+
+
+
+
+
 
 const porta = 3000;
 app.listen(porta, () => {

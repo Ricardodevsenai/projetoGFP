@@ -3,6 +3,7 @@ import { Md4K, MdAccountBalance, MdAttachMoney, MdAutoGraph, MdCreditCard, MdDir
 export const enderecoServidor = 'http://localhost:3000'
 
 export const listaCores = ['#FF5733', '#FFC300', '#DAF7A6', '#33FF57', '#33A1FF', '#8D33FF', '#FF33EC', '#FF33A1', '#33FFF6', '#FF7F50'];
+export const listaCores2 = [ '#33A1FF', '#8D33FF', '#FF33EC', '#FF33A1', '#33FFF6', '#FF7F50','#FF5733', '#FFC300', '#DAF7A6', '#33FF57'];
 export const listaIcones = ['restaurant', 'directions-car', 'school', 'home', 'sports-soccer',
     'shopping-cart', 'pets', 'favorite', 'fitness-center', 'wallet', '4k'];
 
@@ -70,4 +71,9 @@ export const calcularDatasPeriodo = (periodo) => {
     dataFim = dataFim.toISOString().split('T')[0];
 
     return { dataInicio, dataFim }
+}
+
+export const formatarDinheiro = (valor) => {
+valor = parseFloat(valor);
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
