@@ -177,7 +177,7 @@ const fecharModal = () => {
         </header>
         <main>
           <Routes>
-            <Route path="/" element={<Dashboard />} />
+            <Route path="/*" element={<Dashboard />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/contas" element={<Contas />} />
             <Route path="/categorias" element={<Categorias />} />

@@ -148,13 +148,29 @@ const vencimentoQuery = ` select t.valor,t.data_vencimento, sct.nome AS nome_sub
 where t.data_vencimento BETWEEN $1 AND $2 and data_pagamento IS NULL
 order by t.data_vencimento`;
 
+const evolucao6mesesQuery = `
+        SELECT
+            TO_CHAR(t.data_vencimento, 'MM/YYYY') AS mes,
+            SUM(CASE WHEN t.tipo = 'ENTRADA' THEN t.valor ELSE 0 END) AS total_receitas,
+            SUM(CASE WHEN t.tipo = 'SAIDA' THEN t.valor ELSE 0 END) AS total_despesas
+        FROM transacoes AS t
+        JOIN categorias ct ON t.id_categoria = ct.id_categoria
+        JOIN subcategorias sct ON t.id_subcategoria = sct.id_subcategorias
+        WHERE 
+            t.data_vencimento >= (CURRENT_DATE - INTERVAL '6 months')
+        GROUP BY TO_CHAR(t.data_vencimento, 'MM/YYYY')
+        ORDER BY TO_DATE(TO_CHAR(t.data_vencimento, 'MM/YYYY'), 'MM/YYYY');
+      `
+
+
 
 //execultando todas as query em paralelo para otimizar 
-const [kpisResult, categoriasResult, subcategoriasResult, vencimentoResult] = await Promise.all([
+const [kpisResult, categoriasResult, subcategoriasResult, vencimentoResult, evolucao6meses] = await Promise.all([
     BD.query(kpis, [dataInicio, dataFim]),
     BD.query(categoriasQuery, [dataInicio, dataFim]),
     BD.query(subcategoriasQuery, [dataInicio, dataFim]),
-    BD.query(vencimentoQuery, [dataInicio, dataFim])
+    BD.query(vencimentoQuery, [dataInicio, dataFim]),
+    BD.query(evolucao6mesesQuery)
 ]);
 
         return res.status(200).json({
@@ -162,7 +178,9 @@ const [kpisResult, categoriasResult, subcategoriasResult, vencimentoResult] = aw
             despesas: kpisResult.rows[0].despesas,
             despesasPorCategoria: categoriasResult.rows,
             despesasPorSubCategoria: subcategoriasResult.rows,
-            proximosVencimentos: vencimentoResult.rows
+            proximosVencimentos: vencimentoResult.rows,
+            evolucao6meses: evolucao6meses.rows
+
         });
 
     } catch (error) {
